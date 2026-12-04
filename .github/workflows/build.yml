@@ -1,0 +1,75 @@
+name: Build & Auto-Publish Worick B. Player
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Player Repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ShawarmaUI Library
+        uses: actions/checkout@v4
+        with:
+          repository: worick-b/ShawarmaUI
+          path: deps/ShawarmaUI
+
+      - name: Setup MSYS2 (MinGW-w64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-binutils
+
+      - name: Download Latest yt-dlp.exe
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "yt-dlp.exe")) {
+            Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp" -OutFile "yt-dlp.exe"
+          }
+
+      - name: Compile Resource (windres)
+        shell: msys2 {0}
+        run: |
+          windres resource.rc -O coff -o resource.o
+
+      - name: Compile Player Executable (g++)
+        shell: msys2 {0}
+        run: |
+          g++ -Os -pipe -msse4.2 -fno-math-errno -fno-trapping-math -fno-rtti \
+            -ffunction-sections -fdata-sections -Wall -Wextra \
+            -Wno-unused-function -Wno-attributes -Wno-cast-function-type \
+            -Wno-ignored-qualifiers -s -std=c++17 \
+            -Ideps/ShawarmaUI/include \
+            main.cpp resource.o -o "Worick B. Player.exe" \
+            -Wl,--gc-sections -ld3d11 -ldxgi -lmfplat -lmfuuid -lmfreadwrite \
+            -lwinmm -ldwmapi -lole32 -loleaut32 -luuid -lgdi32 -lmsimg32 \
+            -lshell32 -lcomdlg32 -ladvapi32 -municode -mwindows -static
+
+      - name: Embed yt-dlp into Player Executable
+        shell: cmd
+        run: |
+          if exist yt-dlp.exe (
+            del /f /q yt-dlp.zip footer.bin 2>nul
+            tar.exe -a -c -f yt-dlp.zip yt-dlp.exe
+            for %I in (yt-dlp.zip) do powershell -NoProfile -Command "[IO.File]::WriteAllBytes('footer.bin', [BitConverter]::GetBytes([uint64]%~zI) + [Text.Encoding]::ASCII.GetBytes('YTDLPZIP'))"
+            copy /b "Worick B. Player.exe" + yt-dlp.zip + footer.bin "Worick B. Player.exe" >nul
+            del /f /q yt-dlp.zip footer.bin 2>nul
+            echo yt-dlp embutido com sucesso!
+          )
+
+      - name: Publish to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          files: Worick B. Player.exe
+          make_latest: true
