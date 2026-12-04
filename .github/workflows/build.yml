@@ -56,14 +56,33 @@ jobs:
             -lshell32 -lcomdlg32 -ladvapi32 -municode -mwindows -static
 
       - name: Embed yt-dlp into Player Executable
-        shell: cmd
+        shell: pwsh
         run: |
-          del /f /q yt-dlp.zip footer.bin 2>nul
-          tar.exe -a -c -f yt-dlp.zip yt-dlp.exe
-          for %%I in (yt-dlp.zip) do powershell -NoProfile -Command "[IO.File]::WriteAllBytes('footer.bin', [BitConverter]::GetBytes([uint64]%%~zI) + [Text.Encoding]::ASCII.GetBytes('YTDLPZIP'))"
-          copy /b "Worick B. Player.exe" + yt-dlp.zip + footer.bin "Worick B. Player.exe" >nul
-          del /f /q yt-dlp.zip footer.bin 2>nul
-          echo yt-dlp embutido com sucesso!
+          if (-not (Test-Path "yt-dlp.exe")) { throw "yt-dlp.exe nao encontrado!" }
+          Remove-Item "yt-dlp.zip", "temp_player.exe" -ErrorAction SilentlyContinue
+
+          # Cria o ZIP nativo do Windows
+          Compress-Archive -Path "yt-dlp.exe" -DestinationPath "yt-dlp.zip" -Force
+
+          # Lê os bytes do Player, do ZIP e cria o footer de 16 bytes (uint64 + 'YTDLPZIP')
+          $exeBytes = [IO.File]::ReadAllBytes("Worick B. Player.exe")
+          $zipBytes = [IO.File]::ReadAllBytes("yt-dlp.zip")
+          $sizeBytes = [BitConverter]::GetBytes([uint64]$zipBytes.Length)
+          $magicBytes = [Text.Encoding]::ASCII.GetBytes("YTDLPZIP")
+
+          # Grava tudo em um arquivo novo e substitui o original
+          $outStream = [IO.File]::Create("temp_player.exe")
+          $outStream.Write($exeBytes, 0, $exeBytes.Length)
+          $outStream.Write($zipBytes, 0, $zipBytes.Length)
+          $outStream.Write($sizeBytes, 0, $sizeBytes.Length)
+          $outStream.Write($magicBytes, 0, $magicBytes.Length)
+          $outStream.Close()
+
+          Move-Item -Path "temp_player.exe" -Destination "Worick B. Player.exe" -Force
+          Remove-Item "yt-dlp.zip" -Force
+
+          $finalMB = [math]::Round((Get-Item "Worick B. Player.exe").Length / 1MB, 2)
+          Write-Host "yt-dlp embutido com sucesso! Tamanho final do EXE: $finalMB MB"
 
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
