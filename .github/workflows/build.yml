@@ -30,12 +30,10 @@ jobs:
             mingw-w64-x86_64-binutils
 
       - name: Download Latest yt-dlp.exe
-        shell: cmd
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if not exist yt-dlp.exe (
-            curl.exe -fL --retry 5 --retry-delay 2 -A "Mozilla/5.0" "https://github.com/yt-dlp/yt-dlp" -o yt-dlp.exe
-          )
-          if not exist yt-dlp.exe exit /b 1
+          gh release download -R yt-dlp/yt-dlp -p "yt-dlp.exe" --clobber
 
       - name: Compile Resource (windres)
         shell: msys2 {0}
