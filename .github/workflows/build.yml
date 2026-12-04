@@ -30,11 +30,12 @@ jobs:
             mingw-w64-x86_64-binutils
 
       - name: Download Latest yt-dlp.exe
-        shell: pwsh
+        shell: cmd
         run: |
-          if (-not (Test-Path "yt-dlp.exe")) {
-            Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp" -OutFile "yt-dlp.exe"
-          }
+          if not exist yt-dlp.exe (
+            curl.exe -fL --retry 5 --retry-delay 2 -A "Mozilla/5.0" "https://github.com/yt-dlp/yt-dlp" -o yt-dlp.exe
+          )
+          if not exist yt-dlp.exe exit /b 1
 
       - name: Compile Resource (windres)
         shell: msys2 {0}
@@ -57,14 +58,12 @@ jobs:
       - name: Embed yt-dlp into Player Executable
         shell: cmd
         run: |
-          if exist yt-dlp.exe (
-            del /f /q yt-dlp.zip footer.bin 2>nul
-            tar.exe -a -c -f yt-dlp.zip yt-dlp.exe
-            for %I in (yt-dlp.zip) do powershell -NoProfile -Command "[IO.File]::WriteAllBytes('footer.bin', [BitConverter]::GetBytes([uint64]%~zI) + [Text.Encoding]::ASCII.GetBytes('YTDLPZIP'))"
-            copy /b "Worick B. Player.exe" + yt-dlp.zip + footer.bin "Worick B. Player.exe" >nul
-            del /f /q yt-dlp.zip footer.bin 2>nul
-            echo yt-dlp embutido com sucesso!
-          )
+          del /f /q yt-dlp.zip footer.bin 2>nul
+          tar.exe -a -c -f yt-dlp.zip yt-dlp.exe
+          for %%I in (yt-dlp.zip) do powershell -NoProfile -Command "[IO.File]::WriteAllBytes('footer.bin', [BitConverter]::GetBytes([uint64]%%~zI) + [Text.Encoding]::ASCII.GetBytes('YTDLPZIP'))"
+          copy /b "Worick B. Player.exe" + yt-dlp.zip + footer.bin "Worick B. Player.exe" >nul
+          del /f /q yt-dlp.zip footer.bin 2>nul
+          echo yt-dlp embutido com sucesso!
 
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
