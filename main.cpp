@@ -445,7 +445,7 @@ static bool InitPlayer(HWND hWnd) {
     dxgiFactory->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER);
     CreateRenderTarget();
 
-    g_ui.ApplyTheme(ShawarmaUI::Theme::TealGold);
+    g_ui.ApplyTheme(ShawarmaUI::Theme::CrimsonGold);
     g_ui.EnableThemePersistence(L"Worick B. Player");
     g_ui.style.rounding = 6;
     g_ui.style.itemSpacingX = 6;
@@ -889,6 +889,8 @@ static void BuildPlayerUI(int clientW, int clientH, bool drawGlassBg) {
                 g_ui.style.rounding = 6;
                 g_ui.style.itemSpacingX = 6;
                 g_ui.style.itemSpacingY = 6;
+                BOOL darkMode = (g_ui.currentTheme != ShawarmaUI::Theme::LightClean) ? TRUE : FALSE;
+                DwmSetWindowAttribute(g_hWnd, 20, &darkMode, sizeof(darkMode));
                 g_themeBadgeUntil = GetTickCount64() + 2000;
                 g_lastMouseMove = GetTickCount64();
             }
