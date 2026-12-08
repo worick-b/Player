@@ -29,7 +29,7 @@
 #include <thread>
 #include <vector>
 
-#include "ShawarmaUI.h"
+#include "KiraThorneUI.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -58,7 +58,7 @@ static ComPtr<IMFMediaEngine> g_mediaEngine;
 static ComPtr<ID2D1SolidColorBrush> g_iconBrush;
 static ID2D1RenderTarget* g_iconBrushTarget = nullptr;
 
-static ShawarmaUI::Context g_ui;
+static KTUI::Context g_ui;
 
 static std::atomic<bool> g_isBusy(false);
 static bool g_isFullscreen = false;
@@ -391,7 +391,7 @@ static void FetchVideoUrlAsync(std::wstring pageUrl, int qualIdx, bool audioOnly
     }
 
     if (!urlStr.empty()) {
-        auto* payload = new VideoPayload{ ShawarmaUI::Context::Utf8ToWide(urlStr), ShawarmaUI::Context::Utf8ToWide(titleStr) };
+        auto* payload = new VideoPayload{ KTUI::Context::Utf8ToWide(urlStr), KTUI::Context::Utf8ToWide(titleStr) };
         PostMessageW(g_hWnd, kMsgUrlReady, 0, reinterpret_cast<LPARAM>(payload));
     } else {
         PostStatus(L"Worick B. Player - Falha ao obter link");
@@ -445,7 +445,7 @@ static bool InitPlayer(HWND hWnd) {
     dxgiFactory->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER);
     CreateRenderTarget();
 
-    g_ui.ApplyTheme(ShawarmaUI::Theme::CrimsonGold);
+    g_ui.ApplyTheme(KTUI::Theme::SilverFang);
     g_ui.EnableThemePersistence(L"Worick B. Player");
     g_ui.style.rounding = 6;
     g_ui.style.itemSpacingX = 6;
@@ -758,8 +758,8 @@ static void BuildPlayerUI(int clientW, int clientH, bool drawGlassBg) {
 
         ID2D1SolidColorBrush* rawIconBrush = g_iconBrush.Get();
         auto drawVecBtn = [&](int iconIdx, int w, int h, const char* tip, bool active = false) -> bool {
-            ShawarmaUI::Color bg = active ? g_ui.style.toggleActive : ShawarmaUI::Color(0, 0, 0, 0);
-            ShawarmaUI::Color hv = active ? g_ui.style.toggleHover : ShawarmaUI::Color(0, 0, 0, 0);
+            KTUI::Color bg = active ? g_ui.style.toggleActive : KTUI::Color(0, 0, 0, 0);
+            KTUI::Color hv = active ? g_ui.style.toggleHover : KTUI::Color(0, 0, 0, 0);
             bool clicked = g_ui.IconButton(w, h, [=](int bx, int by, int bw, int bh) {
                 DrawPlayerVectorIcon(rt, rawIconBrush, iconIdx, bx, by, bw, bh);
             }, bg, hv);
@@ -889,7 +889,7 @@ static void BuildPlayerUI(int clientW, int clientH, bool drawGlassBg) {
                 g_ui.style.rounding = 6;
                 g_ui.style.itemSpacingX = 6;
                 g_ui.style.itemSpacingY = 6;
-                BOOL darkMode = (g_ui.currentTheme != ShawarmaUI::Theme::LightClean) ? TRUE : FALSE;
+                BOOL darkMode = (g_ui.currentTheme != KTUI::Theme::LightClean) ? TRUE : FALSE;
                 DwmSetWindowAttribute(g_hWnd, 20, &darkMode, sizeof(darkMode));
                 g_themeBadgeUntil = GetTickCount64() + 2000;
                 g_lastMouseMove = GetTickCount64();
@@ -1128,9 +1128,14 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int nCmdShow) {
     SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS);
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 
-    WNDCLASSEXW wc = { sizeof(wc), CS_DBLCLKS, WndProc, 0, 0, hInstance,
-                       LoadIconW(hInstance, MAKEINTRESOURCEW(1)),
-                       LoadCursor(nullptr, IDC_ARROW), nullptr, nullptr, L"DX11NeonPlayer", nullptr };
+    WNDCLASSEXW wc{};
+    wc.cbSize = sizeof(wc);
+    wc.style = CS_DBLCLKS;
+    wc.lpfnWndProc = WndProc;
+    wc.hInstance = hInstance;
+    wc.hIcon = LoadIconW(hInstance, MAKEINTRESOURCEW(1));
+    wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+    wc.lpszClassName = L"DX11NeonPlayer";
     RegisterClassExW(&wc);
 
     g_hWnd = CreateWindowExW(0, L"DX11NeonPlayer", L"Worick B. Player - Pronto (Colar URL ou arraste arquivos)",
