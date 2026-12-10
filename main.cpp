@@ -889,7 +889,7 @@ static void BuildPlayerUI(int clientW, int clientH, bool drawGlassBg) {
                 g_ui.style.rounding = 6;
                 g_ui.style.itemSpacingX = 6;
                 g_ui.style.itemSpacingY = 6;
-                BOOL darkMode = (g_ui.currentTheme != KTUI::Theme::LightClean) ? TRUE : FALSE;
+                BOOL darkMode = (g_ui.currentTheme != KTUI::Theme::LightGlass) ? TRUE : FALSE;
                 DwmSetWindowAttribute(g_hWnd, 20, &darkMode, sizeof(darkMode));
                 g_themeBadgeUntil = GetTickCount64() + 2000;
                 g_lastMouseMove = GetTickCount64();
