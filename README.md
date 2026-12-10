@@ -2,32 +2,32 @@
 
 | Worick B. — Player |
 | :--- |
-| A sexy, video and audio player designed for instant local playback and direct web streaming (`yt-dlp`), featuring an auto-hiding translucent HUD, adaptive mini-player layouts, and self-updating embedded `yt-dlp` support. |
+| Sexy video & audio player for instant local playback and direct web streaming (`yt-dlp`), with a responsive auto-hiding HUD and built-in themes. |
 
-## ✨ Key Features
+## ✨ Features
 
-| Feature | Details |
+| Feature | What it does |
 | :--- | :--- |
-| **Engine** | Zero-copy DirectX 11 & Media Foundation.<br>Hardware-accelerated decoding with smooth digital zoom (`1.0x`–`4.0x`) and drag-to-pan. |
-| **Built-In Web Streaming** |  Auto-Extract `yt-dlp.exe` on `AppData\Local\Worick B. Player`, resolves direct streams (`Auto`, `720p`, `480p`, or `Audio`-only mode), and silently updates itself. |
-| **Adaptive Responsive HUD** | • **Full Mode (`>= 940px`):** Complete single-row toolbar.<br>• **Compact Mode (`420px`–`939px`):** Balanced two-row layout for half-screen snapping.<br>• **Mini-Player Mode (`< 420px`):** Essential controls pinned cleanly at the bottom. |
-| **5 Built-In Themes** | Switch live between `Teal Gold`, `Neon Red`, `Cyber ​​Purple`, `Rose Gold`, and `Light Clean`. |
-| **Queue & Multi-File Support** | Drag and drop multiple local files, add batches via `+Fila`, paste links/paths from clipboard (`Ctrl+V`), or launch files directly via Windows *"Open with..."*. |
-| **Boss Key & Power Management** | Instant mute + pause + minimize (`B` or Middle Mouse Click) and automatic screen sleep prevention (`SetThreadExecutionState`) during active video playback. |
-| **It's** | `A personal project, don't expect a dev master blaster (12" Version)`. |
+| **GPU Engine** | Zero-copy DirectX 11 & Media Foundation decoding with `1.0x`–`4.0x` zoom and drag-to-pan. |
+| **Web Streaming** | Embedded, self-updating `yt-dlp` supporting `Auto`, `720p`, `480p`, or `Audio`-only streams. |
+| **Responsive HUD** | Adapts automatically to **Full** (`>= 940px`), **Compact** (`420px`–`939px`), and **Mini-Player** (`< 420px`) layouts. |
+| **5 Themes** | Live switching between `Teal Gold`, `Neon Red`, `Cyber Purple`, `Rose Gold`, and `Light Clean`. |
+| **Queue & Input** | Multi-file drag-and-drop, `+Fila` batching, clipboard paste (`Ctrl+V`), and Windows *"Open with..."*. |
+| **Boss Key & Awake** | Instant pause + mute + minimize (`B` or Middle Click) and prevents screen sleep during playback. |
+| **Disclaimer** | `A personal project, don't expect a dev master blaster (12" Version)`. |
 
-## ⌨️ Controls & Shortcuts
+## ⌨️ Controls
 
-| Shortcut/Input | Action |
+| Input | Action |
 | :--- | :--- |
-| **`Space`** | Play/Pause |
-| **`Left` / `Right` Arrow** | Seek backward/forward `5s` |
-| **`Up` / `Down` Arrow** | Volume up/down (`5%` steps) |
-| **`Mouse Wheel`** | Volume up/down (`5%` steps) |
-| **`Ctrl + Mouse Wheel`** | Digital video zoom (`1.0x` to `4.0x`) |
+| **`Space`** | Play / Pause |
+| **`Left` / `Right` Arrow** | Seek `-5s` / `+5s` |
+| **`Up` / `Down` Arrow** | Volume (`5%` steps) |
+| **`Wheel`** | Volume (`5%` steps) |
+| **`Ctrl + Wheel`** | Digital zoom (`1.0x`–`4.0x`) |
 | **`Left Click + Drag`** | Pan zoomed video |
-| **`R`** | Reset zoom and pan |
-| **`M`** | Toggle Mute |
-| **`F`** or **`Double Click`** | Toggle Fullscreen (`Esc` exits Fullscreen) |
-| **`Ctrl + V`** | Play URL or file path from clipboard (`Ctrl+Shift+V` adds to queue) |
-| **`B`** or **`Middle Click`** | Boss Key (pause, mute, and minimize immediately) |
+| **`R`** | Reset zoom & pan |
+| **`M`** | Mute / Unmute |
+| **`F`** or **`Double Click`** | Toggle Fullscreen (`Esc` to exit) |
+| **`Ctrl + V`** | Play URL/path from clipboard (`Ctrl+Shift+V` to queue) |
+| **`B`** or **`Middle Click`** | Boss Key (pause, mute & minimize) |
