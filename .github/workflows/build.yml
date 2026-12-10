@@ -4,10 +4,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-release:
+  build-player:
     runs-on: windows-latest
 
     steps:
@@ -19,15 +23,7 @@ jobs:
         with:
           repository: worick-b/KiraThorneUI
           path: deps/KiraThorneUI
-
-      - name: Setup MSYS2 (UCRT64)
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: true
-          install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-binutils
+          sparse-checkout: include
 
       - name: Download Latest yt-dlp.exe
         env:
@@ -35,14 +31,10 @@ jobs:
         run: |
           gh release download -R yt-dlp/yt-dlp -p "yt-dlp.exe" --clobber
 
-      - name: Compile Resource (windres)
-        shell: msys2 {0}
+      - name: Compile Resource and Player Executable (g++)
+        shell: bash
         run: |
           windres resource.rc -O coff -o resource.o
-
-      - name: Compile Player Executable (g++)
-        shell: msys2 {0}
-        run: |
           g++ -Os -pipe -msse4.2 -fno-math-errno -fno-trapping-math -fno-rtti \
             -ffunction-sections -fdata-sections -Wall -Wextra \
             -Wno-unused-function -Wno-attributes -Wno-cast-function-type \
@@ -82,10 +74,40 @@ jobs:
           $finalMB = [math]::Round((Get-Item "Worick-B.Player.exe").Length / 1MB, 2)
           Write-Host "yt-dlp embutido com sucesso! Tamanho final do EXE: $finalMB MB"
 
+      - name: Upload do artefato
+        uses: actions/upload-artifact@v6
+        with:
+          name: player-win64
+          path: Worick-B.Player.exe
+          retention-days: 7
+
+  publish-release:
+    needs: build-player
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Baixar artefato
+        uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
+      - name: Gerar checksum SHA256
+        run: sha256sum Worick-B.Player.exe > sha256sums.txt
+
+      - name: Gerar comprovante de origem (Attestation)
+        uses: actions/attest@v4
+        with:
+          subject-path: 'Worick-B.Player.exe'
+
       - name: Publish to Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: latest
           name: Latest Build
-          files: Worick-B.Player.exe
           make_latest: true
+          files: |
+            Worick-B.Player.exe
+            sha256sums.txt
